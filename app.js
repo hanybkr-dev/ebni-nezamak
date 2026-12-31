@@ -457,6 +457,7 @@ const IC = {
   ret: svg('<path d="M3 10h11a5 5 0 0 1 0 10H8"/><path d="M7 6l-4 4 4 4"/>'),
   moon: svg('<path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.6 6.6 0 0 0 9.8 9.8Z"/>'),
   sun: svg('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19"/>'),
+  book: svg('<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/><path d="M9 7h7M9 11h5"/>'),
   card: svg('<rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20"/>')
 };
 
@@ -835,11 +836,13 @@ function tabMore() {
     { id: 'installments', t: 'الأقساط والمتأخرات', s: fmt(s.installments.length) + ' قسط · ' + (r.overdue ? fmt(r.overdue) + ' متأخر' : 'مفيش متأخر'), ic: IC.card },
     { id: 'suppliers', t: 'الموردين والمشتريات', s: fmt(s.suppliers.length) + ' مورد · ' + fmt(s.purchases.length) + ' فاتورة', ic: IC.truck },
     { id: 'reminders', t: 'التذكيرات', s: fmt(s.reminders.filter((x) => !x.done).length) + ' تذكير مفتوح', ic: IC.bell },
+    { id: 'guide', t: 'طريقة التشغيل', s: 'دليل خطوة بخطوة — عربي وإنجليزي', ic: IC.book },
     { id: 'users', t: 'المستخدمين', s: s.users.length ? fmt(s.users.length) + ' مستخدم' : 'مستخدم واحد (إنت)', ic: IC.lock },
     { id: 'settings', t: 'الإعدادات والنسخ', s: 'اسم المحل · إكسل · نسخة احتياطية', ic: IC.gear }
   ];
   return '<div class="screenhead"><h2>المزيد</h2><p>كل أدوات المحل في مكان واحد</p></div>' +
-    '<button class="lpopen" data-act="lp-open"><span class="lpoic">' + IC.share + '</span><span><b>صفحة بيع نظامك</b><small>جاهزة بمقاساتك وسعرك — تبعتها للعميل على واتساب</small></span></button>' +
+    '<button class="lpopen" data-act="share-system"><span class="lpoic">' + IC.share + '</span><span><b>لينك البرنامج</b><small>تبعت اللينك للمحل — يفتح النظام جاهز باسمه وأصنافه على طول</small></span></button>' +
+    '<button class="lpopen ghostline" data-act="lp-open"><span class="lpoic">' + IC.receipt + '</span><span><b>صفحة البيع</b><small>اختياري — صفحة تعريف بالمحل وسعر البرنامج</small></span></button>' +
     '<div class="menu">' + menu.map((m) =>
       '<button class="menucard" data-act="sub" data-sub="' + m.id + '">' +
         '<span class="mic2">' + m.ic + '</span>' +
@@ -859,7 +862,7 @@ function allowedTabs() {
 function subTitle() {
   const m = {
     customers: 'العملاء', customer: 'ملف العميل', suppliers: 'الموردين', supplier: 'ملف المورد',
-    installments: 'الأقساط والمتأخرات', reminders: 'التذكيرات', users: 'المستخدمين', settings: 'الإعدادات'
+    installments: 'الأقساط والمتأخرات', reminders: 'التذكيرات', users: 'المستخدمين', settings: 'الإعدادات', guide: 'طريقة التشغيل'
   };
   return m[S.sub] || '';
 }
@@ -872,6 +875,7 @@ function subScreen() {
   if (S.sub === 'reminders') return screenReminders();
   if (S.sub === 'users') return screenUsers();
   if (S.sub === 'settings') return screenSettings();
+  if (S.sub === 'guide') return screenGuide();
   return '';
 }
 
@@ -1076,6 +1080,7 @@ function renderSheet() {
   if (S.sheet === 'userform') return sheetUser();
   if (S.sheet === 'supform') return sheetSupplier();
   if (S.sheet === 'supay') return sheetSupPay();
+  if (S.sheet === 'share') return sheetShare();
   return '';
 }
 function sheetWrap(title, body, actions) {
@@ -1402,6 +1407,264 @@ function copyText(t) {
 }
 
 
+/* ================= دليل التشغيل (عربي / إنجليزي) ================= */
+const GUIDE = {
+  ar: {
+    title: 'طريقة التشغيل',
+    sub: 'دليل مختصر خطوة بخطوة — يشتغل من غير نت',
+    langLabel: 'اللغة',
+    note: 'كل اللي محتاجه إنك تكتب أو تقول وصف شغلك، والباقي النظام بيعمله.',
+    sections: [
+      { t: '١. إزاي تطلع نظامك', s: [
+        'افتح لينك البرنامج في أي متصفح (كروم أفضل).',
+        'دوس على الزرار الذهبي «اتكلم وقول وصف شغلك» واتكلم بالمصري.',
+        'أو اكتب الوصف في الخانة، مثلًا: «عندي محل موبايلات ببيع وبركب شاشات».',
+        'دوس «اعمل النظام» واستنى ثانية واحدة.',
+        'هتلاقي نظام جاهز باسم محلك وأصنافه وأسعاره — تقدر تعدّل أي حاجة بعد كده.'
+      ] },
+      { t: '٢. الأصناف والأسعار', s: [
+        'من الشريط اللي تحت افتح «المخزن».',
+        'دوس على أي صنف لتعديل الاسم أو سعر البيع أو سعر التكلفة أو الكمية.',
+        'زرار «صنف جديد» لإضافة صنف مش موجود.',
+        'اكتب «حد التنبيه» — لما الكمية توصل له بيظهرلك تنبيه إنه قرب يخلص.'
+      ] },
+      { t: '٣. البيع وإصدار فاتورة', s: [
+        'من شاشة «بيع» دوس على الصنف — بيتحط في الفاتورة على طول.',
+        'زوّد أو قلّل الكمية بزرار + و −.',
+        'لو حبيت تغيّر سعر القطعة في الفاتورة نفسها، اكتبه في الخانة.',
+        'لو في خصم اكتبه في خانة «خصم».',
+        'اختار طريقة الدفع: كاش، محفظة إلكترونية، أو آجل.',
+        'دوس «حفظ الفاتورة» — المخزن بيقل لوحده والفاتورة بتتحفظ.',
+        'من نفس الشاشة تطبع الفاتورة أو تبعتها واتساب.'
+      ] },
+      { t: '٤. المخزن والتنبيهات', s: [
+        'شاشة «المخزن» بتوريك كل صنف وكميته وقيمته.',
+        '«قرب يخلص» بالذهبي، و«خلص من المخزن» بالأحمر.',
+        'لما تشتري بضاعة: «المزيد» ← «الموردين والمشتريات» ← «فاتورة مورد جديدة».',
+        'سجّل الكمية وسعر التكلفة — المخزن بيزيد لوحده، والباقي للمورد بيتسجل عليك.'
+      ] },
+      { t: '٥. العملاء والأقساط', s: [
+        'لو العميل دفع جزء والباقي عليه: في البيع اختار «آجل / تقسيط».',
+        'اختار العميل من القائمة أو ضيف عميل جديد بالاسم والموبايل.',
+        'اكتب «دفع كام دلوقتي» وحدد ميعاد القسط.',
+        '«المزيد» ← «الأقساط والمتأخرات» بيوريك الباقي على كل عميل ومين متأخر.',
+        'زرار المحفظة جنب القسط بيسجّل دفعة جديدة.'
+      ] },
+      { t: '٦. المرتجعات', s: [
+        'افتح «الفواتير» واختار الفاتورة اللي فيها مرتجع.',
+        'دوس «مرتجع» وحدد الكمية اللي رجعت.',
+        'المخزن بيرجع يزيد، والصافي في التقارير بيتعدل لوحده.'
+      ] },
+      { t: '٧. التقارير', s: [
+        'شاشة «التقرير» فيها مبيعات النهاردة ومبيعات الشهر.',
+        'أعلى الأصناف مبيعًا وآخر ٧ أيام.',
+        '«المزيد» ← «الإعدادات» ← تصدير إكسل لأي قائمة (مبيعات، مخزن، عملاء، أقساط).'
+      ] },
+      { t: '٨. التذكيرات', s: [
+        '«المزيد» ← «التذكيرات» ← «تذكير جديد».',
+        'اكتب التذكير (صيانة، استلام، متابعة عميل) والتاريخ واسم العميل.',
+        'لما تخلصه دوس «تم».'
+      ] },
+      { t: '٩. تعمل نظام تاني', s: [
+        '«المزيد» ← «الإعدادات» ← «اعمل نظام جديد».',
+        'اكتب وصف النشاط التاني (ورشة، صيدلية، محل ملابس…).',
+        'كل نظام بياناته لوحده، وتلاقي كل أنظمتك في «أنظمتي» في أول الصفحة.'
+      ] },
+      { t: '١٠. تمسح نظام', s: [
+        'من أول الصفحة، جنب اسم النظام، دوس زرار السلة.',
+        'أكد الحذف من الشاشة اللي بتظهر.',
+        'البيانات بتتمسح نهائي — خد نسخة احتياطية الأول لو محتاجها.'
+      ] },
+      { t: '١١. النسخة الاحتياطية والاسترجاع', s: [
+        '«المزيد» ← «الإعدادات» ← «تنزيل نسخة» — بيتحفظ ملف على تليفونك.',
+        'لو غيّرت الموبايل أو المتصفح: افتح نفس اللينك ← «استرجاع نسخة» ← اختار الملف.',
+        'خد نسخة كل فترة، لأن البيانات محفوظة على جهازك إنت.'
+      ] },
+      { t: '١٢. المستخدمين (لو عندك كاشير)', s: [
+        '«المزيد» ← «المستخدمين» ← «مستخدم جديد».',
+        'اختار «كاشير» وحط كود دخول من ٤ أرقام.',
+        'الكاشير بيفتح شاشة البيع بس، وإنت بتشوف كل حاجة.'
+      ] }
+    ],
+    footer: 'متقن سوفت — إعداد م. هاني بكر'
+  },
+  en: {
+    title: 'How to use it',
+    sub: 'A short step-by-step guide — works offline',
+    langLabel: 'Language',
+    note: 'All you need is to describe your business in words. The app builds the rest.',
+    sections: [
+      { t: '1. Build your system', s: [
+        'Open the app link in any browser (Chrome works best).',
+        'Tap the gold button “Speak and describe your business” and talk.',
+        'Or type it in the box, for example: “I have a mobile phone shop, I sell and fit screens.”',
+        'Tap “Build the system” and wait one second.',
+        'You get a ready system with your shop name, items and prices — you can edit anything later.'
+      ] },
+      { t: '2. Items and prices', s: [
+        'Open “Stock” from the bottom bar.',
+        'Tap any item to edit its name, selling price, cost or quantity.',
+        'Use “New item” to add something that is missing.',
+        'Set the “alert level” — when the quantity reaches it, the app warns you.'
+      ] },
+      { t: '3. Selling and invoices', s: [
+        'On “Sell”, tap an item and it goes straight into the invoice.',
+        'Increase or decrease the quantity with + and −.',
+        'You can change the unit price inside the invoice itself.',
+        'Add a discount in the “discount” box if needed.',
+        'Choose how the customer pays: cash, wallet or credit.',
+        'Tap “Save invoice” — stock goes down automatically and the invoice is saved.',
+        'From the same screen you can print the invoice or share it on WhatsApp.'
+      ] },
+      { t: '4. Stock and alerts', s: [
+        '“Stock” shows every item with its quantity and value.',
+        '“Running low” is gold, “out of stock” is red.',
+        'When you buy goods: “More” → “Suppliers and purchases” → “New supplier invoice”.',
+        'Enter the quantity and cost — stock goes up and what you owe the supplier is recorded.'
+      ] },
+      { t: '5. Customers and installments', s: [
+        'If the customer pays part now: on the sell screen choose “Credit / installments”.',
+        'Pick a customer or add a new one with name and phone.',
+        'Enter how much they paid now and set the due date.',
+        '“More” → “Installments and overdue” shows what is left and who is late.',
+        'The wallet button next to an installment records a payment.'
+      ] },
+      { t: '6. Returns', s: [
+        'Open “Invoices” and choose the invoice.',
+        'Tap “Return” and set the quantity that came back.',
+        'Stock goes back up and the totals adjust automatically.'
+      ] },
+      { t: '7. Reports', s: [
+        '“Report” shows today’s and this month’s sales.',
+        'Top selling items and the last 7 days.',
+        '“More” → “Settings” → export any list to Excel (sales, stock, customers, installments).'
+      ] },
+      { t: '8. Reminders', s: [
+        '“More” → “Reminders” → “New reminder”.',
+        'Write the reminder (maintenance, pickup, follow-up), the date and the customer.',
+        'Tap “Done” when it is finished.'
+      ] },
+      { t: '9. Create another system', s: [
+        '“More” → “Settings” → “Create a new system”.',
+        'Describe the other business (workshop, pharmacy, clothes shop…).',
+        'Each system keeps its own data; all of them are listed under “My systems” on the start page.'
+      ] },
+      { t: '10. Delete a system', s: [
+        'On the start page, tap the bin button next to the system name.',
+        'Confirm the deletion.',
+        'Data is deleted permanently — take a backup first if you need it.'
+      ] },
+      { t: '11. Backup and restore', s: [
+        '“More” → “Settings” → “Download a backup” — a file is saved on your phone.',
+        'New phone or browser: open the same link → “Restore a backup” → pick the file.',
+        'Take a backup now and then: your data lives on your own device.'
+      ] },
+      { t: '12. Users (if you have a cashier)', s: [
+        '“More” → “Users” → “New user”.',
+        'Choose “Cashier” and set a 4-digit code.',
+        'The cashier sees the selling screen only; you see everything.'
+      ] }
+    ],
+    footer: 'Motqan Soft — built by Eng. Hany Bakr'
+  }
+};
+
+function guideLang() { return (S.db && S.db.guideLang === 'en') ? 'en' : 'ar'; }
+
+function screenGuide() {
+  const L = guideLang();
+  const g = GUIDE[L];
+  const rtl = L === 'ar';
+  return '<div class="screenhead"><h2>' + esc(g.title) + '</h2><p>' + esc(g.sub) + '</p></div>' +
+    '<div class="seg" style="margin-bottom:16px">' +
+      '<button data-act="guide-lang" data-v="ar" class="' + (L === 'ar' ? 'on' : '') + '">العربية</button>' +
+      '<button data-act="guide-lang" data-v="en" class="' + (L === 'en' ? 'on' : '') + '">English</button>' +
+    '</div>' +
+    '<p style="font-size:13.5px;color:var(--ink-2);line-height:1.9;margin-bottom:16px">' + esc(g.note) + '</p>' +
+    g.sections.map((sec) =>
+      '<section class="card" style="margin-bottom:14px"' + (rtl ? '' : ' dir="ltr"') + '>' +
+        '<h2 style="font-size:16px">' + esc(sec.t) + '</h2>' +
+        '<ol class="guidelist">' + sec.s.map((st) => '<li>' + esc(st) + '</li>').join('') + '</ol>' +
+      '</section>').join('') +
+    '<div class="credit"><b>' + esc(g.footer) + '</b><span class="nums">01008219417 · 01222903071</span></div>';
+}
+
+ACTS['guide-lang'] = function (el) {
+  S.db.guideLang = el.getAttribute('data-v');
+  saveDB();
+  render();
+};
+
+
+/* ================= لينك البرنامج: يفتح النظام نفسه على أي جهاز ================= */
+function sysPayload(s) {
+  return {
+    v: 1,
+    id: s.id,
+    n: s.name,
+    t: s.typeId,
+    tn: s.typeName,
+    pal: s.palette,
+    it: (s.items || []).map((i) => [i.name, i.price, i.stock || 0, i.min || 0, i.svc ? 1 : 0]),
+    cur: (s.settings && s.settings.currency) || 'ج.م',
+    d: (s.desc || '').slice(0, 120)
+  };
+}
+function sysHash(s) { return '#s=' + b64e(JSON.stringify(sysPayload(s))); }
+function sysUrl(s) { return location.origin + location.pathname + sysHash(s); }
+
+function systemFromPayload(p) {
+  const items = (p.it || []).map((a) => ({
+    id: uid('it_'), name: String(a[0] || 'صنف'), price: num(a[1]), stock: Math.max(0, Math.round(num(a[2]))),
+    min: Math.max(0, Math.round(num(a[3]))), svc: !!a[4], cost: Math.round(num(a[1]) * 0.7)
+  }));
+  return ensureSystem({
+    id: p.id || uid('sys_'), name: p.n || 'محل', typeId: p.t || 'generic', typeName: p.tn || 'محل',
+    palette: p.pal || { p: '#0f766e', a1: '#1d4ed8', a2: '#b45309' },
+    createdAt: Date.now(), desc: p.d || '', items: items,
+    invoices: [], invNo: 1, purNo: 1,
+    settings: { digits: 'latin', currency: p.cur || 'ج.م' }, welcome: true
+  });
+}
+
+function openShared(p) {
+  if (!p || !p.n) return false;
+  if (S.db.systems[p.id]) {
+    S.db.current = p.id;
+  } else {
+    const s = systemFromPayload(p);
+    S.db.systems[s.id] = s;
+    S.db.current = s.id;
+  }
+  saveDB();
+  S.view = 'app'; S.tab = 'sell'; S.sub = null; S.landing = null; S.login = false;
+  S.cart = []; S.invoice = null; S.sheet = null; S.locked = false;
+  return true;
+}
+
+function sheetShare() {
+  const s = sys();
+  const url = sysUrl(s);
+  return sheetWrap('لينك البرنامج',
+    '<p style="font-size:13.5px;color:var(--ink-2);line-height:1.9;margin-bottom:10px">ابعت اللينك ده للمحل — يفتح النظام جاهز باسمه وأصنافه وأسعاره على أي موبايل، من غير أي خطوة زيادة.</p>' +
+    '<textarea class="lpmsg" id="share-url" readonly rows="4" dir="ltr">' + esc(url) + '</textarea>' +
+    '<p class="tiny" style="text-align:right;margin-top:8px">اللينك فيه بيانات المحل نفسه (اسمه وأصنافه وأسعاره).</p>',
+    '<div class="actions"><button class="btn primary" data-act="share-copy">انسخ لينك البرنامج</button>' +
+    '<button class="btn ghost" data-act="share-send">ابعت على واتساب</button></div>');
+}
+
+ACTS['share-system'] = function () { S.sheet = 'share'; S.invoice = null; render(); };
+ACTS['share-copy'] = function () {
+  const t = $('#share-url');
+  copyText(t ? t.value : sysUrl(sys()));
+};
+ACTS['share-send'] = function () {
+  const s = sys();
+  const text = 'نظام «' + s.name + '» جاهز — افتح اللينك وهتلاقي البرنامج شغال:\n' + sysUrl(s);
+  window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
+};
+
+
 /* ================= الرسم ================= */
 function render() {
   const el = $('#app');
@@ -1697,6 +1960,8 @@ function boot() {
   Object.keys(S.db.systems).forEach((k) => { S.db.systems[k] = ensureSystem(S.db.systems[k]); });
   S.view = S.db.current && S.db.systems[S.db.current] ? 'app' : 'home';
   if (S.view === 'app' && sys().users.length) S.login = true;
+  const sm = String(location.hash || '').match(/^#s=(.+)$/);
+  if (sm) { const sj = b64d(sm[1]); if (sj) { try { if (openShared(JSON.parse(sj))) { try { history.replaceState(null, '', location.pathname); } catch (e) { } } } catch (e) { } } }
   const hm = String(location.hash || '').match(/^#p=(.+)$/);
   if (hm) { const json = b64d(hm[1]); if (json) { try { S.landing = JSON.parse(json); } catch (e) { S.landing = null; } } }
   render();
@@ -1705,6 +1970,8 @@ function boot() {
     else { S.locked = false; }
   }).catch(function () { });
   window.addEventListener('hashchange', function () {
+    const s2 = String(location.hash || '').match(/^#s=(.+)$/);
+    if (s2) { const j2 = b64d(s2[1]); if (j2) { try { if (openShared(JSON.parse(j2))) { try { history.replaceState(null, '', location.pathname); } catch (e) { } } } catch (e) { } } render(); return; }
     const m = String(location.hash || '').match(/^#p=(.+)$/);
     if (m) { const j = b64d(m[1]); if (j) { try { S.landing = JSON.parse(j); } catch (e) { } } }
     else if (S.landing) S.landing = null;
