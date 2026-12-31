@@ -2036,8 +2036,9 @@ ACTS.home = function () { S.view = 'home'; S.tab = 'sell'; S.sub = null; S.cart 
 ACTS.rename = function () { S.sub = 'settings'; S.tab = 'more'; S.focusName = true; render(); };
 ACTS.tab = function (el) {
   S.tab = el.getAttribute('data-tab'); S.sub = null; S.invoice = null; S.sheet = null; render();
+  window.scrollTo(0, 0);
 };
-ACTS.sub = function (el) { S.sub = el.getAttribute('data-sub'); S.invoice = null; S.sheet = null; render(); };
+ACTS.sub = function (el) { S.sub = el.getAttribute('data-sub'); S.invoice = null; S.sheet = null; render(); window.scrollTo(0, 0); };
 ACTS['back-sub'] = function () { S.sub = null; S.invoice = null; S.sheet = null; render(); };
 ACTS['welcome-x'] = function () { sys().welcome = false; saveDB(); render(); };
 ACTS['sheet-close'] = function () { S.sheet = null; S.editing = null; S.retQty = null; render(); };
