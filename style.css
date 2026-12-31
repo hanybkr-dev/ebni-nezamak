@@ -800,3 +800,11 @@ textarea#desc:focus{outline:none;border-color:var(--gold-2);box-shadow:0 0 0 3px
 .locktop h1{font-size:25px;font-weight:800;letter-spacing:-.6px}
 .locktop p{font-size:13.5px;color:var(--ink-2);margin-top:10px;line-height:1.9}
 .lockbody{padding:0 18px;display:flex;flex-direction:column;gap:18px}
+
+/* ---------- دليل التشغيل ---------- */
+.guidelist{margin:0;padding-inline-start:20px;display:flex;flex-direction:column;gap:10px}
+.guidelist li{font-size:14px;color:var(--ink-2);line-height:1.9;font-weight:600;padding-inline-start:2px}
+.guidelist li::marker{color:var(--gold);font-weight:800}
+[dir="rtl"] .guidelist{list-style-type:arabic-indic}
+.lpopen.ghostline{background:var(--card-2);border-color:var(--line);color:var(--ink);margin-top:-6px}
+.lpopen.ghostline .lpoic{background:rgba(255,255,255,.05);color:var(--ink-2)}
