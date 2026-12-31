@@ -117,6 +117,7 @@ let toastTimer = null;
 function toast(msg) {
   const el = $('#toast');
   if (!el) return;
+  if (msg == null || String(msg).trim() === '') msg = 'تم';
   el.textContent = msg;
   el.classList.add('show');
   clearTimeout(toastTimer);
@@ -2523,7 +2524,7 @@ ACTS['lic-activate'] = async function () {
   if (msg) msg.textContent = 'بنتحقق من الكود…';
   const r = await licActivate(code);
   if (msg) msg.textContent = r.msg;
-  if (r.ok) { S.locked = false; render(); toast(r.msg); }
+  if (r.ok) { S.locked = false; render(); toast(r.msg || 'النسخة مفتوحة ✓'); }
 };
 
 ACTS['lic-retry'] = async function () {
