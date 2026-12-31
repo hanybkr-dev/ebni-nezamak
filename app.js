@@ -1242,8 +1242,9 @@ function sheetSupPay() {
 
 
 /* ================= صفحة البيع (تتولد مع النظام) ================= */
-const PRICE_LIFE = 6000;
+const PRICE_LIFE = 50000;
 const PRICE_MONTH = 1200;
+const PRICE_YEAR = 12000;
 const PHONES = ['01008219417', '01222903071'];
 
 function b64e(str) {
@@ -1337,8 +1338,9 @@ function renderLanding() {
     '</section>' +
     '<section class="lpprice"><h2>السعر</h2>' +
       '<div class="lpcards">' +
-        '<div class="lpcard best"><span class="lptag">الأكثر طلبًا</span><div class="lppname">مدى الحياة</div><div class="lpamount">' + fmtPlain(PRICE_LIFE) + ' <small>' + esc(p.c) + '</small></div><div class="lpnote">دفعة واحدة · تحديثات سنة</div></div>' +
         '<div class="lpcard"><div class="lppname">شهري</div><div class="lpamount">' + fmtPlain(PRICE_MONTH) + ' <small>' + esc(p.c) + ' / شهر</small></div><div class="lpnote">بدون التزام · تقدر توقف في أي وقت</div></div>' +
+        '<div class="lpcard"><div class="lppname">سنوي</div><div class="lpamount">' + fmtPlain(PRICE_YEAR) + ' <small>' + esc(p.c) + ' / سنة</small></div><div class="lpnote">أوفر من الشهري · دفعة واحدة في السنة</div></div>' +
+        '<div class="lpcard best"><span class="lptag">الأكثر طلبًا</span><div class="lppname">مدى الحياة</div><div class="lpamount">' + fmtPlain(PRICE_LIFE) + ' <small>' + esc(p.c) + '</small></div><div class="lpnote">دفعة واحدة · مفيش تجديد خلاص</div></div>' +
       '</div>' +
       '<button class="lpcta" data-act="lp-try">جرّب دلوقتي</button>' +
     '</section>' +
