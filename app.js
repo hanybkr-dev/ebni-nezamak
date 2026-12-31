@@ -1406,6 +1406,7 @@ function copyText(t) {
 function render() {
   const el = $('#app');
   if (!el) return;
+  if (S.locked) { el.innerHTML = renderLock(); return; }
   if (S.landing) { el.innerHTML = renderLanding(); return; }
   if (S.view === 'app' && sys()) el.innerHTML = renderApp();
   else {
@@ -1699,6 +1700,10 @@ function boot() {
   const hm = String(location.hash || '').match(/^#p=(.+)$/);
   if (hm) { const json = b64d(hm[1]); if (json) { try { S.landing = JSON.parse(json); } catch (e) { S.landing = null; } } }
   render();
+  ensureLicense().then(function (ok) {
+    if (!ok) { S.locked = true; render(); }
+    else { S.locked = false; }
+  }).catch(function () { });
   window.addEventListener('hashchange', function () {
     const m = String(location.hash || '').match(/^#p=(.+)$/);
     if (m) { const j = b64d(m[1]); if (j) { try { S.landing = JSON.parse(j); } catch (e) { } } }
@@ -2068,6 +2073,198 @@ ACTS['restore-btn'] = function () { const f = $('#restore-file'); if (f) f.click
 ACTS.wipe = function () {
   S.confirm = { title: 'مسح بيانات المحل', text: 'كل الأصناف والفواتير والعملاء هيتشالوا نهائي. نزّل نسخة احتياطية الأول لو محتاجها.', yes: 'امسح', then: 'wipe', id: S.db.current };
   S.sheet = 'confirm'; render();
+};
+
+
+/* ================= الترخيص: تجربة ٧ أيام + كود تفعيل من السيرفر ================= */
+const LIC_API = 'https://abni-bi-edak.pages.dev';
+const LIC_PROGRAM = 'nezamy';
+const LIC_TRIAL_DAYS = 7;
+/* السيرفر بيسمح بنداءات من دومينات معيّنة بس (allowlist). لو التطبيق مستضاف على دومين
+   مش مسموح، منعملش النداء خالص عشان ميبقاش فيه أخطاء كونسول، والتجربة تفضل مفتوحة. */
+const LIC_HOSTS = ['abni-bi-edak.pages.dev', 'ebni-nezamak.pages.dev', 'lic-gen.pages.dev'];
+const LIC_PHONES = [
+  { num: '01008219417', wa: '201008219417' },
+  { num: '01222903071', wa: '201222903071' }
+];
+
+function licState() {
+  if (!S.db.lic) S.db.lic = { token: '', fp: '', until: 0, mode: 'trial', checkedAt: 0, net: '' };
+  return S.db.lic;
+}
+
+async function sha256hex(str) {
+  try {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+    return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
+  } catch (e) {
+    let h = 0;
+    for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) | 0;
+    return ('0000000' + (h >>> 0).toString(16)).slice(-8).repeat(4);
+  }
+}
+
+function fpInputs() {
+  const ua = String(navigator.userAgent || '');
+  const fam = ua.split(/[\s()]+/).filter((t) => !/[0-9]/.test(t)).join(' ');
+  return fam + '|' + [navigator.language, screen.width + 'x' + screen.height, screen.colorDepth,
+    navigator.hardwareConcurrency || 0, navigator.platform || ''].join('|');
+}
+
+async function deviceFp() {
+  const L = licState();
+  if (L.fp) return L.fp;
+  const h = await sha256hex('ebni|' + fpInputs());
+  L.fp = h.slice(0, 32);
+  saveDB();
+  return L.fp;
+}
+
+function licAllowed() {
+  try {
+    if (String(location.search || '').indexOf('lic=1') !== -1) return true;
+    return LIC_HOSTS.indexOf(location.hostname) !== -1;
+  } catch (e) { return false; }
+}
+
+async function licApi(path, body) {
+  if (!licAllowed()) return null;
+  const ctl = new AbortController();
+  const t = setTimeout(() => ctl.abort(), 9000);
+  try {
+    const res = await fetch(LIC_API + path, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body || {}),
+      signal: ctl.signal
+    });
+    clearTimeout(t);
+    return await res.json();
+  } catch (e) {
+    clearTimeout(t);
+    return null;
+  }
+}
+
+/* يشتغل مرة واحدة عند الفتح: يجيب/يجدد حالة الترخيص من السيرفر */
+async function ensureLicense() {
+  const L = licState();
+  const fp = await deviceFp();
+  const s = sys();
+  const shop = s ? s.name : '';
+
+  const apply = (j) => {
+    if (!j) { L.net = 'offline'; return false; }
+    if (j.ok === false) { L.net = 'denied'; return false; }
+    L.net = 'online';
+    if (j.token) L.token = j.token;
+    const until = Number(j.until || j.expires_at || 0);
+    if (until) L.until = until;
+    L.mode = (j.type || j.plan || L.mode || 'trial');
+    L.checkedAt = Date.now();
+    return true;
+  };
+
+  if (L.token) {
+    const j = await licApi('/api/lic/check', { program: LIC_PROGRAM, fp: fp });
+    if (j && j.ok) apply(j);
+    else if (j && j.ok === false) { L.net = 'denied'; L.mode = 'locked'; }
+  } else {
+    const j = await licApi('/api/lic/trial', { program: LIC_PROGRAM, fp: fp, shop: shop });
+    apply(j);
+  }
+  saveDB();
+  return licenseActive();
+}
+
+function licenseActive() {
+  const L = licState();
+  if (L.mode === 'locked') return false;
+  if (!L.until) return true;              /* مفيش رد من السيرفر: مانقفلش عميل دافع */
+  return Date.now() < Number(L.until);
+}
+
+function licenseDaysLeft() {
+  const L = licState();
+  if (!L.until) return null;
+  return Math.max(0, Math.ceil((Number(L.until) - Date.now()) / 86400000));
+}
+
+async function licActivate(code) {
+  const L = licState();
+  const fp = await deviceFp();
+  const s = sys();
+  const j = await licApi('/api/lic/activate', {
+    program: LIC_PROGRAM, code: String(code || '').trim(), fp: fp, shop: s ? s.name : ''
+  });
+  if (!j) return { ok: false, msg: 'مفيش نت — جرّب تاني لما النت يرجع.' };
+  if (j.ok) {
+    L.token = j.token || L.token;
+    L.until = Number(j.until || j.expires_at || 0) || (Date.now() + 3650 * 86400000);
+    L.mode = j.type || j.plan || 'licensed';
+    L.net = 'online';
+    L.checkedAt = Date.now();
+    saveDB();
+    return { ok: true, msg: 'تم تفعيل النسخة ✓' };
+  }
+  const err = String(j.error || '');
+  const map = {
+    unknown_program: 'البرنامج ده لسه مش متسجل في كتالوج الأكواد. كلّم م. هاني بكر.',
+    bad_code: 'الكود مش صح — راجع الحروف والأرقام.',
+    not_found: 'الكود مش موجود في الكتالوج.',
+    used: 'الكود ده مستخدم قبل كده على جهاز تاني.',
+    revoked: 'الكود ده ملغي.',
+    expired: 'الكود ده انتهت مدته.',
+    inactive: 'الكود لسه مش متفعّل.'
+  };
+  return { ok: false, msg: map[err] || 'الكود مش مقبول — جرّب كود تاني أو كلّم م. هاني.' };
+}
+
+/* ================= شاشة القفل ================= */
+function renderLock() {
+  const L = licState();
+  const s = sys();
+  const shopName = s ? s.name : 'نظامك';
+  return '<div class="lock">' +
+    '<div class="locktop">' +
+      '<div class="locklogo">' + IC.lock + '</div>' +
+      '<div class="lockfirm">متقن سوفت · ابني نظامك</div>' +
+      '<h1>' + esc(shopName) + '</h1>' +
+      '<p>خلصت التجربة المجانية (' + fmt(LIC_TRIAL_DAYS) + ' أيام). بياناتك كلها محفوظة زي ما هي — فعّل النسخة بكود الترقية وترجع تكمّل على طول.</p>' +
+    '</div>' +
+    '<div class="lockbody">' +
+      '<section class="card">' +
+        '<h2>كود التفعيل</h2>' +
+        '<div class="field"><input id="lic-code" dir="ltr" placeholder="XXXX-XXXX-XXXX" autocomplete="off"></div>' +
+        '<button class="btn primary big" data-act="lic-activate">تفعيل النسخة</button>' +
+        '<p class="tiny" id="lic-msg">' + (L.net === 'offline' ? 'مفيش نت دلوقتي — التفعيل محتاج نت.' : 'الكود بيجي من م. هاني بكر.') + '</p>' +
+      '</section>' +
+      '<section class="card">' +
+        '<h2>للطلب والاستفسار</h2>' +
+        LIC_PHONES.map((p) => '<a class="lpwa" href="https://wa.me/' + p.wa + '?text=' + encodeURIComponent('عايز أفعّل نظام «' + shopName + '»') + '" target="_blank" rel="noopener"><span class="lpic">واتساب</span>' + p.num + '</a>').join('') +
+        '<button class="btn ghost" data-act="lic-retry" style="width:100%;margin-top:6px">تحقق تاني</button>' +
+      '</section>' +
+      '<div class="credit"><b>متقن سوفت</b> — إعداد م. هاني بكر<span class="nums">01008219417 · 01222903071</span></div>' +
+    '</div></div>';
+}
+
+ACTS['lic-activate'] = async function () {
+  const el = $('#lic-code');
+  const code = el ? el.value : '';
+  if (!String(code).trim()) { toast('اكتب الكود الأول'); return; }
+  const msg = $('#lic-msg');
+  if (msg) msg.textContent = 'بنتحقق من الكود…';
+  const r = await licActivate(code);
+  if (msg) msg.textContent = r.msg;
+  if (r.ok) { S.locked = false; render(); toast(r.msg); }
+};
+
+ACTS['lic-retry'] = async function () {
+  const msg = $('#lic-msg');
+  if (msg) msg.textContent = 'بنتحقق…';
+  const ok = await ensureLicense();
+  if (ok) { S.locked = false; render(); toast('النسخة مفتوحة ✓'); }
+  else if (msg) msg.textContent = 'لسه محتاجة تفعيل.';
 };
 
 })();
