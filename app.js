@@ -1271,7 +1271,7 @@ function initials(name) {
 function miniSell(p) {
   const items = (p.it || []).slice(0, 4);
   return '<div class="phone"><div class="pbar"><span>' + esc(p.n) + '</span></div>' +
-    '<div class="phead" style="background:linear-gradient(135deg,' + p.pal.p + ',' + shade(p.pal.p, .2) + ')">البيع<span class="ppill">مبيعات النهاردة</span></div>' +
+    '<div class="phead">البيع<span class="ppill">مبيعات النهاردة</span></div>' +
     '<div class="pgrid">' + items.map((i) =>
       '<div class="pitem"><b>' + esc(i[0]) + '</b><span>' + fmtPlain(i[1]) + ' ' + esc(p.c) + '</span><i>المتبقي ' + fmtPlain(i[2]) + '</i></div>').join('') + '</div>' +
     '<div class="ptotal"><span>الفاتورة</span><b>' + fmtPlain((items[0] ? items[0][1] : 100) * 2) + ' ' + esc(p.c) + '</b></div></div>';
@@ -1290,14 +1290,14 @@ function miniInv(p) {
 function miniStock(p) {
   const items = (p.it || []).slice(0, 4);
   return '<div class="phone"><div class="pbar"><span>المخزن</span></div>' +
-    '<div class="phead" style="background:linear-gradient(135deg,' + p.pal.a1 + ',' + shade(p.pal.a1, .2) + ')">المخزن<span class="ppill">بيقل لوحده</span></div>' +
+    '<div class="phead">المخزن<span class="ppill">بيقل لوحده</span></div>' +
     items.map((i, k) =>
       '<div class="pstrow"><span>' + esc(i[0]) + '</span>' + (i[2] <= 0 ? '<i class="pbadge red">خلص</i>' : (k === 1 ? '<i class="pbadge warn">' + fmtPlain(i[2]) + ' باقي</i>' : '<i class="pbadge ok">' + fmtPlain(i[2]) + '</i>')) + '</div>').join('') +
     '</div>';
 }
 function miniReport(p) {
   return '<div class="phone"><div class="pbar"><span>التقرير</span></div>' +
-    '<div class="phead" style="background:linear-gradient(135deg,' + p.pal.a2 + ',' + shade(p.pal.a2, .22) + ')">التقرير<span class="ppill">صافي المبيعات</span></div>' +
+    '<div class="phead">التقرير<span class="ppill">صافي المبيعات</span></div>' +
     '<div class="pstats"><div class="pstat big"><small>النهاردة</small><b>' + fmtPlain(1250) + '</b></div><div class="pstat"><small>الشهر</small><b>' + fmtPlain(18400) + '</b></div></div>' +
     '<div class="pbars"><i style="height:30%"></i><i style="height:55%"></i><i style="height:40%"></i><i style="height:80%"></i><i style="height:60%"></i><i style="height:95%"></i></div>' +
     '<div class="ptop">أعلى صنف: ' + esc((p.it && p.it[0] ? p.it[0][0] : 'صنف')) + '</div></div>';
