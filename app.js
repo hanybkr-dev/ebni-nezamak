@@ -1408,7 +1408,11 @@ function render() {
   if (!el) return;
   if (S.landing) { el.innerHTML = renderLanding(); return; }
   if (S.view === 'app' && sys()) el.innerHTML = renderApp();
-  else el.innerHTML = renderHome();
+  else {
+    el.innerHTML = renderHome();
+    const sh = renderSheet();
+    if (sh) el.insertAdjacentHTML('beforeend', sh);
+  }
   if (S.gen) el.insertAdjacentHTML('beforeend', renderGen());
   applyPalette();
   setupMic();
