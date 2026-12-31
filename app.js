@@ -2425,7 +2425,7 @@ async function ensureLicense() {
 
   const apply = (j) => {
     if (!j) { L.net = 'offline'; return false; }
-    if (j.ok === false) { L.net = 'denied'; return false; }
+    if (j.ok === false) { L.net = 'denied'; L.mode = 'locked'; return false; }
     L.net = 'online';
     if (j.token) L.token = j.token;
     const until = Number(j.until || j.expires_at || 0);
@@ -2485,9 +2485,11 @@ async function licActivate(code) {
     used: 'الكود ده مستخدم قبل كده على جهاز تاني.',
     revoked: 'الكود ده ملغي.',
     expired: 'الكود ده انتهت مدته.',
-    inactive: 'الكود لسه مش متفعّل.'
+    inactive: 'الكود لسه مش متفعّل.',
+    invalid: 'الكود مش صح — راجع الحروف والأرقام.',
+    device_locked: 'الكود ده مستخدم على جهاز تاني. كلّمنا على واتساب 01008219417 وننقلهولك.'
   };
-  return { ok: false, msg: map[err] || 'الكود مش مقبول — جرّب كود تاني أو كلّم م. هاني.' };
+  return { ok: false, msg: j.message_ar || map[err] || 'الكود مش مقبول — جرّب كود تاني أو كلّم م. هاني.' };
 }
 
 /* ================= شاشة القفل ================= */
