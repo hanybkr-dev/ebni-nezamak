@@ -808,3 +808,4 @@ textarea#desc:focus{outline:none;border-color:var(--gold-2);box-shadow:0 0 0 3px
 [dir="rtl"] .guidelist{list-style-type:arabic-indic}
 .lpopen.ghostline{background:var(--card-2);border-color:var(--line);color:var(--ink);margin-top:-6px}
 .lpopen.ghostline .lpoic{background:rgba(255,255,255,.05);color:var(--ink-2)}
+.sheet textarea#share-url{text-align:left;direction:ltr;font-size:11.5px;line-height:1.7;color:var(--ink-2);word-break:break-all}
