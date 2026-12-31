@@ -1647,10 +1647,10 @@ function sheetShare() {
   const url = sysUrl(s);
   return sheetWrap('لينك البرنامج',
     '<p style="font-size:13.5px;color:var(--ink-2);line-height:1.9;margin-bottom:10px">ابعت اللينك ده للمحل — يفتح النظام جاهز باسمه وأصنافه وأسعاره على أي موبايل، من غير أي خطوة زيادة.</p>' +
-    '<textarea class="lpmsg" id="share-url" readonly rows="4" dir="ltr">' + esc(url) + '</textarea>' +
+    '<textarea class="lpmsg" id="share-url" readonly rows="3" dir="ltr">' + esc(url) + '</textarea>' +
     '<p class="tiny" style="text-align:right;margin-top:8px">اللينك فيه بيانات المحل نفسه (اسمه وأصنافه وأسعاره).</p>',
-    '<div class="actions"><button class="btn primary" data-act="share-copy">انسخ لينك البرنامج</button>' +
-    '<button class="btn ghost" data-act="share-send">ابعت على واتساب</button></div>');
+    '<div class="actions"><button class="btn primary" data-act="share-copy">انسخ اللينك</button>' +
+    '<button class="btn ghost" data-act="share-send">واتساب</button></div>');
 }
 
 ACTS['share-system'] = function () { S.sheet = 'share'; S.invoice = null; render(); };
