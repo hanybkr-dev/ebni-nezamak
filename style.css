@@ -790,3 +790,13 @@ textarea#desc:focus{outline:none;border-color:var(--gold-2);box-shadow:0 0 0 3px
 }
 .themebtn{display:inline-flex;align-items:center;gap:7px;margin-top:14px;font-size:12.5px;font-weight:700;color:var(--ink-2);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 15px}
 .themebtn svg{width:15px;height:15px;color:var(--gold)}
+
+/* ---------- شاشة القفل ---------- */
+.lock{max-width:560px;margin:0 auto;min-height:100dvh;background:var(--bg);display:flex;flex-direction:column;gap:18px;padding-bottom:26px}
+.locktop{background:radial-gradient(120% 90% at 15% 0%,rgba(232,201,138,.18),transparent 60%),linear-gradient(150deg,#0e141d,#0b0f14 72%);padding:34px 22px 28px;border-radius:0 0 30px 30px;text-align:center;border-bottom:1px solid var(--line);color:#fff}
+.locklogo{width:64px;height:64px;border-radius:50%;margin:0 auto 14px;display:grid;place-items:center;border:1px solid var(--gold-2);color:var(--gold);background:rgba(232,201,138,.08)}
+.locklogo svg{width:28px;height:28px}
+.lockfirm{font-size:12.5px;color:var(--gold);font-weight:700;letter-spacing:.5px;margin-bottom:6px}
+.locktop h1{font-size:25px;font-weight:800;letter-spacing:-.6px}
+.locktop p{font-size:13.5px;color:var(--ink-2);margin-top:10px;line-height:1.9}
+.lockbody{padding:0 18px;display:flex;flex-direction:column;gap:18px}
