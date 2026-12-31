@@ -1264,8 +1264,11 @@ function landingUrl(s) { return location.origin + location.pathname + landingHas
 function initials(name) {
   const parts = String(name || '').replace(/[^\p{L}\p{N}\s]/gu, ' ').trim().split(/\s+/).filter(Boolean);
   if (!parts.length) return 'ن';
-  if (parts.length === 1) return parts[0].slice(0, 2);
-  return (parts[0][0] || '') + (parts[1][0] || '');
+  const first = parts[0];
+  if (parts.length === 1) return first.slice(0, 2);
+  const second = parts[1].replace(/^ال/, '');
+  if (!second) return first.slice(0, 2);
+  return first[0] + second[0];
 }
 
 function miniSell(p) {
